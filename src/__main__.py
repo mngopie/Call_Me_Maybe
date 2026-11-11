@@ -42,8 +42,8 @@ def main():
     if not functions:
         raise RuntimeError("No function definition found.")
     prompts = load_prompts(args.input)
-    for p in prompts:
-        print(f"{p}\n")
+    if not prompts:
+        raise RuntimeError("No prompts found in input file.")
     # print(functions)
 
     # print(args.input)
@@ -51,4 +51,8 @@ def main():
     # print(args.model)
 
 
-main()
+if __name__ == "__main__":
+    try:
+        main()
+    except RuntimeError as e:
+        print(f"Error: {e}")
