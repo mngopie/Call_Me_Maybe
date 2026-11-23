@@ -1,5 +1,6 @@
 import argparse
 from src.json_loader import load_function_definition, load_prompts
+from src.constrained_decoding import build_system_prompt
 
 
 def parse_args():
@@ -16,7 +17,8 @@ def parse_args():
     parse.add_argument(
         "--functions_definition",
         type=str,
-        default="data/input/functions_definition.json"
+        default="data/input/functions_definition.json",
+        help="input file for prompts"
     )
 
     parse.add_argument(
@@ -44,11 +46,9 @@ def main():
     prompts = load_prompts(args.input)
     if not prompts:
         raise RuntimeError("No prompts found in input file.")
-    # print(functions)
-
-    # print(args.input)
-    # print(args.output)
-    # print(args.model)
+    print("Building system prompt")
+    system = build_system_prompt(functions)
+    print(f"Loading model: {args.model}")
 
 
 if __name__ == "__main__":
