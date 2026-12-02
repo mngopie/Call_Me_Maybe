@@ -1,6 +1,7 @@
 import argparse
 from src.json_loader import load_function_definition, load_prompts
-from src.constrained_decoding import build_system_prompt
+from src.constrained_decoding import build_system_prompt, load_vocabulary
+from llm_sdk.llm_sdk import Small_LLM_Model
 
 
 def parse_args():
@@ -49,6 +50,15 @@ def main():
     print("Building system prompt")
     system = build_system_prompt(functions)
     print(f"Loading model: {args.model}")
+    try:
+        model = Small_LLM_Model(model_name=args.model)
+    except OSError:
+        raise RuntimeError (
+            f"Model {args.model} not found or fialed to download"
+        )
+    vocab = load_vocabulary(model)
+    for k, v in vocab.items():
+        print(f"{k}: {v}")
 
 
 if __name__ == "__main__":
