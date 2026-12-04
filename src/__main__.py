@@ -1,6 +1,6 @@
 import argparse
 from src.json_loader import load_function_definition, load_prompts
-from src.constrained_decoding import build_system_prompt, load_vocabulary
+from src.constrained_decoding import build_system_prompt, load_vocabulary, build_json_valid_ids
 from llm_sdk.llm_sdk import Small_LLM_Model
 
 
@@ -57,8 +57,11 @@ def main():
             f"Model {args.model} not found or fialed to download"
         )
     vocab = load_vocabulary(model)
-    for k, v in vocab.items():
-        print(f"{k}: {v}")
+    valid_ids = build_json_valid_ids(vocab)
+    print(len(vocab))
+    print(len(valid_ids))
+    # for k, v in vocab.items():
+    #     print(f"{k}: {v}")
 
 
 if __name__ == "__main__":
