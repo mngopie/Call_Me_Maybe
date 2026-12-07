@@ -2,6 +2,7 @@ import argparse
 from src.json_loader import load_function_definition, load_prompts
 from src.constrained_decoding import build_system_prompt, load_vocabulary, build_json_valid_ids
 from llm_sdk.llm_sdk import Small_LLM_Model
+import time
 
 
 def parse_args():
@@ -56,12 +57,26 @@ def main():
         raise RuntimeError (
             f"Model {args.model} not found or fialed to download"
         )
+    print("Building valid token IDs...")
     vocab = load_vocabulary(model)
     valid_ids = build_json_valid_ids(vocab)
-    print(len(vocab))
-    print(len(valid_ids))
+    # print(len(vocab))
+    # print(len(valid_ids))
     # for k, v in vocab.items():
     #     print(f"{k}: {v}")
+
+    all_results = []
+    start_time = time.time()
+
+    print("Processing prompts...\n")
+    for p in prompts:
+        prompt = p.prompt
+        print(f"Processing prompt: {prompt}")
+        full_prompt = f"{system}\nUser: prompt: {prompt}\nAssistant:"
+        # print(full_prompt)
+        input_ids = model.encode(full_prompt)
+        generated_id = input_ids[0].tolist()
+        print(type(generated_id))
 
 
 if __name__ == "__main__":
