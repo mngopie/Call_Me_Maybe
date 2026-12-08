@@ -2,6 +2,10 @@ from llm_sdk.llm_sdk import Small_LLM_Model
 import json
 
 
+def get_best_valid_token(logits: list, valid_ids: set):
+    return max(valid_ids, key=lambda i: logits[i])
+
+
 def build_json_valid_ids(vocab: dict):
     json_safe = set(
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"

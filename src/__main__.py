@@ -1,6 +1,6 @@
 import argparse
 from src.json_loader import load_function_definition, load_prompts
-from src.constrained_decoding import build_system_prompt, load_vocabulary, build_json_valid_ids
+from src.constrained_decoding import build_system_prompt, load_vocabulary, build_json_valid_ids, get_best_valid_token
 from llm_sdk.llm_sdk import Small_LLM_Model
 import time
 
@@ -72,15 +72,28 @@ def main():
     for p in prompts:
         prompt = p.prompt
         print(f"Processing prompt: {prompt}")
-        full_prompt = f"{system}\nUser: prompt: {prompt}\nAssistant:"
+        full_prompt = f"{system}\n\nUser: prompt: {prompt}\nAssistant:"
+        # full_prompt = f"\n\nUser: prompt: {prompt}\nAssistant:"
         # print(full_prompt)
         input_ids = model.encode(full_prompt)
-        generated_id = input_ids[0].tolist()
-        print(type(generated_id))
+        generated_ids = input_ids[0].tolist()
+        # print(type(generated_id))
+
+        all_generated = []
+
+        for _ in range(50):
+            logits = model.get_logits_from_input_ids(generated_ids + all_generated)
+            # print(logits)
+            next_id = get_best_valid_token(logits, valid_ids)
+            all_generated.append(next_id)
+
+            text = model.decode(all_generated)
+            print(text)
+        # break
 
 
 if __name__ == "__main__":
     try:
         main()
-    except RuntimeError as e:
+    except BaseException as e:
         print(f"Error: {e}")
