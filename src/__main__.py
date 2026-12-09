@@ -60,10 +60,6 @@ def main():
     print("Building valid token IDs...")
     vocab = load_vocabulary(model)
     valid_ids = build_json_valid_ids(vocab)
-    # print(len(vocab))
-    # print(len(valid_ids))
-    # for k, v in vocab.items():
-    #     print(f"{k}: {v}")
 
     all_results = []
     start_time = time.time()
@@ -73,23 +69,18 @@ def main():
         prompt = p.prompt
         print(f"Processing prompt: {prompt}")
         full_prompt = f"{system}\n\nUser: prompt: {prompt}\nAssistant:"
-        # full_prompt = f"\n\nUser: prompt: {prompt}\nAssistant:"
-        # print(full_prompt)
         input_ids = model.encode(full_prompt)
         generated_ids = input_ids[0].tolist()
-        # print(type(generated_id))
 
         all_generated = []
 
         for _ in range(50):
             logits = model.get_logits_from_input_ids(generated_ids + all_generated)
-            # print(logits)
             next_id = get_best_valid_token(logits, valid_ids)
             all_generated.append(next_id)
 
             text = model.decode(all_generated)
             print(text)
-        # break
 
 
 if __name__ == "__main__":
